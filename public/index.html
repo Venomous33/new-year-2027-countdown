@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2027 Incoming — Live Countdown</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #04090c;
+            --mint: #00f59b;
+            --ice: #00bbf9;
+            --mint-glow: rgba(0, 245, 155, 0.45);
+            --ice-glow: rgba(0, 187, 249, 0.4);
+            --card-bg: rgba(9, 19, 25, 0.78);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #eefbf7;
+            font-family: 'Rajdhani', sans-serif;
+            min-height: 100dvh;
+            padding: 1rem 0.75rem 2.2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+            background-image: 
+                radial-gradient(circle at 20% 20%, rgba(0, 187, 249, 0.14) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(0, 245, 155, 0.12) 0%, transparent 50%),
+                linear-gradient(rgba(0, 245, 155, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 187, 249, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+        }
+
+        .bg-watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-5deg);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(8.5rem, 26vw, 27rem);
+            font-weight: 700;
+            letter-spacing: -0.05em;
+            color: transparent;
+            -webkit-text-stroke: 2px rgba(0, 245, 155, 0.11);
+            text-shadow: 
+                0 28px 65px rgba(0, 0, 0, 0.95),
+                0 0 80px rgba(0, 187, 249, 0.08);
+            user-select: none;
+            pointer-events: none;
+            z-index: 1;
+            animation: floatWatermark 8s ease-in-out infinite;
+        }
+
+        .bg-watermark::after {
+            content: "2026";
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            color: rgba(0, 0, 0, 0.85);
+            -webkit-text-stroke: 0px;
+            filter: blur(14px);
+            z-index: -1;
+        }
+
+        @keyframes floatWatermark {
+            0%, 100% { transform: translate(-50%, -50%) rotate(-5deg) scale(1); }
+            50% { transform: translate(-50%, -52%) rotate(-3deg) scale(1.03); }
+        }
+
+        #particle-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .outer-header {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            margin-bottom: 0.9rem;
+        }
+
+        .outer-header h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(1.7rem, 5vw, 3rem);
+            font-weight: 700;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, #ffffff, var(--mint), var(--ice));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 18px rgba(0, 245, 155, 0.35));
+            line-height: 1.1;
+        }
+
+        .outer-header span {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            color: #7dd3fc;
+            margin-top: 2px;
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            width: 96%;
+            max-width: 920px;
+            padding: 1.5rem 1.4rem 1.4rem;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 245, 155, 0.25);
+            border-radius: 22px;
+            box-shadow: 
+                0 25px 65px rgba(0, 0, 0, 0.9),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 1.2rem;
+            padding-bottom: 0.85rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 14px;
+            border-radius: 8px;
+            background: linear-gradient(180deg, rgba(0, 245, 155, 0.16), rgba(0, 245, 155, 0.05));
+            border: 1px solid rgba(0, 245, 155, 0.35);
+            box-shadow: 0 3px 0 rgba(0, 120, 75, 0.5);
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--mint);
+            letter-spacing: 1.5px;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--mint);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--mint);
+            animation: pulse 0.8s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.3; transform: scale(0.75); }
+        }
+
+        .seq-tag {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #94a3b8;
+            letter-spacing: 1.8px;
+            text-transform: uppercase;
+        }
+
+        .countdown-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.85rem;
+            margin-bottom: 1.35rem;
+        }
+
+        .time-box {
+            background: linear-gradient(180deg, #12232e 0%, #091218 100%);
+            border: 1px solid rgba(0, 187, 249, 0.35);
+            border-bottom: 4px solid #0077b6;
+            border-radius: 14px;
+            padding: 1rem 0.4rem 0.85rem;
+            position: relative;
+            box-shadow: 
+                0 8px 18px rgba(0, 0, 0, 0.6),
+                inset 0 1px 0 rgba(255, 255, 255, 0.14);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .time-box:hover {
+            transform: translateY(-2px);
+            border-color: var(--ice);
+        }
+
+        .number {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(1.85rem, 4.4vw, 3.1rem);
+            font-weight: 700;
+            color: #ffffff;
+            text-shadow: 0 0 18px var(--ice-glow);
+            line-height: 1.05;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .ms-box {
+            background: linear-gradient(180deg, #0e2b24 0%, #071714 100%);
+            border-color: rgba(0, 245, 155, 0.48);
+            border-bottom: 4px solid #009e63;
+        }
+
+        .ms-box .number {
+            color: var(--mint);
+            text-shadow: 0 0 22px var(--mint-glow);
+        }
+
+        .label {
+            display: inline-block;
+            margin-top: 0.45rem;
+            padding: 2px 10px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #bae6fd;
+            text-transform: uppercase;
+            letter-spacing: 1.8px;
+        }
+
+        .ms-box .label {
+            color: #a7f3d0;
+            background: rgba(0, 245, 155, 0.1);
+        }
+
+        .progress-wrapper {
+            background: rgba(4, 10, 14, 0.75);
+            border: 1px solid rgba(0, 245, 155, 0.22);
+            border-radius: 12px;
+            padding: 0.75rem 0.95rem;
+            text-align: left;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #cbd5e1;
+            letter-spacing: 1.2px;
+            margin-bottom: 6px;
+        }
+
+        .progress-header span:last-child {
+            font-family: 'Space Grotesk', sans-serif;
+            color: var(--mint);
+            font-size: 0.88rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.07);
+            border-radius: 999px;
+            overflow: hidden;
+            padding: 1px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--ice), var(--mint));
+            box-shadow: 0 0 12px var(--mint);
+        }
+
+        .celebrate-msg {
+            display: none;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            font-weight: 700;
+            color: var(--mint);
+            text-shadow: 0 0 25px var(--mint);
+            padding: 1.2rem 0;
+        }
+
+        .below-action {
+            position: relative;
+            z-index: 10;
+            margin-top: 1rem;
+            width: 96%;
+            max-width: 920px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .advance-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            max-width: 420px;
+            padding: 0.9rem 1.6rem;
+            border-radius: 14px;
+            text-decoration: none;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #03130d;
+            background: linear-gradient(180deg, #34ffba 0%, var(--mint) 55%, #00c97d 100%);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-bottom: 4px solid #007a4d;
+            box-shadow: 0 12px 28px rgba(0, 245, 155, 0.28);
+            transition: transform 0.15s ease;
+        }
+
+        .advance-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Live Generated Greetings Feed */
+        .live-feed {
+            position: relative;
+            z-index: 10;
+            width: 96%;
+            max-width: 920px;
+            margin-top: 1.25rem;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 187, 249, 0.28);
+            border-radius: 20px;
+            padding: 1.15rem 1.2rem;
+            box-shadow: 0 20px 55px rgba(0, 0, 0, 0.85);
+        }
+
+        .feed-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 0.9rem;
+            padding-bottom: 0.65rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            flex-wrap: wrap;
+        }
+
+        .feed-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: #ffffff;
+        }
+
+        .feed-count {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--mint);
+            letter-spacing: 1.2px;
+        }
+
+        .feed-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .greeting-card {
+            background: rgba(6, 15, 22, 0.88);
+            border: 1px solid rgba(0, 245, 155, 0.2);
+            border-radius: 14px;
+            padding: 0.85rem 0.95rem;
+            text-align: left;
+            transition: border-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .greeting-card:hover {
+            border-color: var(--mint);
+            transform: translateY(-2px);
+        }
+
+        .g-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-bottom: 0.35rem;
+        }
+
+        .g-name {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--mint);
+            word-break: break-word;
+        }
+
+        .g-style {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 2px 7px;
+            border-radius: 6px;
+            color: #bae6fd;
+            background: rgba(0, 187, 249, 0.14);
+            border: 1px solid rgba(0, 187, 249, 0.3);
+            white-space: nowrap;
+        }
+
+        .g-msg {
+            font-size: 0.88rem;
+            color: #e2e8f0;
+            line-height: 1.35;
+            margin-bottom: 0.4rem;
+        }
+
+        .g-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.74rem;
+            color: #94a3b8;
+        }
+
+        .g-open {
+            color: var(--ice);
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .g-open:hover {
+            text-decoration: underline;
+        }
+
+        .empty-feed {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 1rem;
+            color: #94a3b8;
+            font-size: 0.92rem;
+        }
+
+        @media (max-width: 720px) {
+            .top-bar {
+                justify-content: center;
+            }
+            .countdown-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.7rem;
+                margin-bottom: 1rem;
+            }
+            .ms-box {
+                grid-column: span 2;
+                padding: 0.8rem 0.4rem 0.7rem;
+            }
+            .time-box {
+                padding: 0.85rem 0.4rem 0.75rem;
+            }
+            .container {
+                padding: 1.1rem 0.95rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-watermark">2026</div>
+    <canvas id="particle-canvas"></canvas>
+
+    <header class="outer-header">
+        <h1>2027 INCOMING</h1>
+        <span>FINAL SEQUENCE // 2026</span>
+    </header>
+
+    <div class="container">
+        <div class="top-bar">
+            <div class="badge">
+                <span class="pulse-dot"></span>
+                <span id="live-clock">SYNCING IST...</span>
+            </div>
+            <div class="seq-tag">TARGET: 01 JAN 2027</div>
+        </div>
+
+        <div class="countdown-grid" id="grid">
+            <div class="time-box">
+                <div class="number" id="days">00</div>
+                <div class="label">Days</div>
+            </div>
+            <div class="time-box">
+                <div class="number" id="hours">00</div>
+                <div class="label">Hours</div>
+            </div>
+            <div class="time-box">
+                <div class="number" id="minutes">00</div>
+                <div class="label">Minutes</div>
+            </div>
+            <div class="time-box">
+                <div class="number" id="seconds">00</div>
+                <div class="label">Seconds</div>
+            </div>
+            <div class="time-box ms-box">
+                <div class="number" id="milliseconds">000</div>
+                <div class="label">Millisecs</div>
+            </div>
+        </div>
+
+        <div class="celebrate-msg" id="celebrate">
+            HAPPY NEW YEAR 2027!
+        </div>
+
+        <div class="progress-wrapper">
+            <div class="progress-header">
+                <span>2026 COMPLETION</span>
+                <span id="percent-text">0.000000%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="below-action">
+        <a href="greeting.html" class="advance-btn">
+            <span>ADVANCE NEW YEAR</span>
+            <span>&#10140;</span>
+        </a>
+    </div>
+
+    <!-- Live Generated Greetings Section -->
+    <section class="live-feed" aria-label="Live Generated 2027 Greetings">
+        <div class="feed-head">
+            <div class="feed-title">
+                <span class="pulse-dot"></span>
+                <span>LIVE GENERATED 2027 BANNERS</span>
+            </div>
+            <div class="feed-count" id="feed-count">0 GENERATED</div>
+        </div>
+        <div class="feed-list" id="feed-list">
+            <div class="empty-feed">No 2027 banners generated yet. Click "Advance New Year" to create the first one!</div>
+        </div>
+    </section>
+
+    <script>
+        const startOf2026 = new Date("January 1, 2026 00:00:00").getTime();
+        const target2027 = new Date("January 1, 2027 00:00:00").getTime();
+        const STORAGE_KEY = "greetings_2027_list";
+
+        function pad(n) {
+            return n < 10 ? "0" + n : n;
+        }
+
+        function padMs(n) {
+            if (n < 10) return "00" + n;
+            if (n < 100) return "0" + n;
+            return n;
+        }
+
+        let lastClockUpdate = 0;
+
+        function updateCountdown(timestamp) {
+            const now = new Date();
+            const nowTime = now.getTime();
+            const diff = target2027 - nowTime;
+
+            if (timestamp - lastClockUpdate > 250) {
+                document.getElementById("live-clock").innerText = 
+                    "LIVE IST // " + now.toLocaleTimeString('en-IN', { hour12: true }).toUpperCase();
+                lastClockUpdate = timestamp;
+            }
+
+            if (diff <= 0) {
+                document.getElementById("grid").style.display = "none";
+                document.getElementById("celebrate").style.display = "block";
+                document.getElementById("percent-text").innerText = "100.000000%";
+                document.getElementById("progress-fill").style.width = "100%";
+                return;
+            }
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const minutes = Math.floor((diff / 1000 / 60) % 60);
+            const seconds = Math.floor((diff / 1000) % 60);
+            const milliseconds = Math.floor(diff % 1000);
+
+            document.getElementById("days").innerText = pad(days);
+            document.getElementById("hours").innerText = pad(hours);
+            document.getElementById("minutes").innerText = pad(minutes);
+            document.getElementById("seconds").innerText = pad(seconds);
+            document.getElementById("milliseconds").innerText = padMs(milliseconds);
+
+            const totalYear = target2027 - startOf2026;
+            const elapsed = nowTime - startOf2026;
+            const pct = Math.min(100, Math.max(0, (elapsed / totalYear) * 100));
+            document.getElementById("percent-text").innerText = pct.toFixed(6) + "%";
+            document.getElementById("progress-fill").style.width = pct + "%";
+
+            requestAnimationFrame(updateCountdown);
+        }
+
+        requestAnimationFrame(updateCountdown);
+
+        // Particle Background
+        const canvas = document.getElementById("particle-canvas");
+        const ctx = canvas.getContext("2d");
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+
+        const colors = ["rgba(0, 245, 155, 0.5)", "rgba(0, 187, 249, 0.45)"];
+
+        for (let i = 0; i < 45; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 2 + 0.6,
+                vx: (Math.random() - 0.5) * 0.45,
+                vy: -Math.random() * 0.5 - 0.15,
+                color: colors[i % 2]
+            });
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                if (p.x < 0) p.x = canvas.width;
+                if (p.x > canvas.width) p.x = 0;
+                if (p.y < 0) p.y = canvas.height;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // Live Generated Greetings Renderer
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function formatTimeAgo(isoString) {
+            const diffSec = Math.max(0, Math.floor((Date.now() - new Date(isoString).getTime()) / 1000));
+            if (diffSec < 10) return "Just now";
+            if (diffSec < 60) return `${diffSec}s ago`;
+            const min = Math.floor(diffSec / 60);
+            if (min < 60) return `${min}m ago`;
+            const hr = Math.floor(min / 60);
+            return `${hr}h ago`;
+        }
+
+        function renderGreetings(items) {
+            const listEl = document.getElementById("feed-list");
+            const countEl = document.getElementById("feed-count");
+            countEl.innerText = `${items.length} GENERATED`;
+
+            if (!items.length) {
+                listEl.innerHTML = `<div class="empty-feed">No 2027 banners generated yet. Click "Advance New Year" to create one!</div>`;
+                return;
+            }
+
+            listEl.innerHTML = items.map(item => {
+                const safeName = escapeHtml(item.name);
+                const safeStyle = escapeHtml(item.style || "doraemon");
+                const safeMsg = escapeHtml(item.message || "Happy New Year 2027!");
+                const queryUrl = `greeting.html?name=${encodeURIComponent(item.name)}&style=${encodeURIComponent(item.style || "doraemon")}`;
+                return `
+                    <article class="greeting-card">
+                        <div class="g-top">
+                            <span class="g-name">${safeName}</span>
+                            <span class="g-style">${safeStyle}</span>
+                        </div>
+                        <p class="g-msg">${safeMsg}</p>
+                        <div class="g-meta">
+                            <span>${formatTimeAgo(item.createdAt)}</span>
+                            <a href="${queryUrl}" class="g-open">View Banner &#8594;</a>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+        }
+
+        function getLocalGreetings() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch {
+                return [];
+            }
+        }
+
+        async function syncLiveGreetings() {
+            const localList = getLocalGreetings();
+            try {
+                const res = await fetch("/api/greetings", { cache: "no-store" });
+                if (!res.ok) throw new Error("API unavailable");
+                const data = await res.json();
+                const serverList = Array.isArray(data.greetings) ? data.greetings : [];
+
+                const mergedMap = new Map();
+                [...serverList, ...localList].forEach(g => {
+                    if (g && g.id) mergedMap.set(g.id, g);
+                });
+                const merged = Array.from(mergedMap.values())
+                    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+                    .slice(0, 24);
+                renderGreetings(merged);
+            } catch {
+                renderGreetings(localList);
+            }
+        }
+
+        syncLiveGreetings();
+        setInterval(syncLiveGreetings, 4000);
+        window.addEventListener("storage", (e) => {
+            if (e.key === STORAGE_KEY) syncLiveGreetings();
+        });
+    </script>
+</body>
+</html>
