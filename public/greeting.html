@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2027 Anime Greeting Banner Maker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #04090c;
+            --mint: #00f59b;
+            --ice: #00bbf9;
+            --gold: #ffb703;
+            --card-bg: rgba(9, 19, 25, 0.82);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #eefbf7;
+            font-family: 'Rajdhani', sans-serif;
+            min-height: 100dvh;
+            padding: 1.1rem 0.85rem 2.2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(0, 187, 249, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 85% 80%, rgba(0, 245, 155, 0.13) 0%, transparent 50%),
+                linear-gradient(rgba(0, 245, 155, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 187, 249, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+        }
+
+        .bg-watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-5deg);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(8.5rem, 26vw, 27rem);
+            font-weight: 700;
+            letter-spacing: -0.05em;
+            color: transparent;
+            -webkit-text-stroke: 2px rgba(0, 245, 155, 0.1);
+            user-select: none;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .header-box {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 860px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .header-box h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(1.25rem, 4vw, 2.05rem);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, #ffffff, var(--mint), var(--ice));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0.45rem 0.95rem;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            color: #bae6fd;
+            background: rgba(0, 187, 249, 0.12);
+            border: 1px solid rgba(0, 187, 249, 0.35);
+            transition: 0.15s ease;
+        }
+
+        .back-link:hover {
+            background: rgba(0, 187, 249, 0.24);
+            color: #ffffff;
+        }
+
+        .panel {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 860px;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 245, 155, 0.25);
+            border-radius: 20px;
+            padding: 1.3rem;
+            box-shadow: 0 22px 60px rgba(0, 0, 0, 0.85);
+            margin-bottom: 1.25rem;
+        }
+
+        .style-pills {
+            display: flex;
+            gap: 0.55rem;
+            overflow-x: auto;
+            padding-bottom: 0.65rem;
+            margin-bottom: 0.9rem;
+            scrollbar-width: thin;
+        }
+
+        .pill-btn {
+            flex: 0 0 auto;
+            padding: 0.5rem 0.95rem;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(6, 15, 22, 0.85);
+            color: #cbd5e1;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            cursor: pointer;
+            transition: 0.18s ease;
+        }
+
+        .pill-btn.active {
+            color: #04120e;
+            background: linear-gradient(180deg, #34ffba 0%, var(--mint) 100%);
+            border-color: var(--mint);
+            box-shadow: 0 4px 14px rgba(0, 245, 155, 0.35);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            text-align: left;
+        }
+
+        .field.full {
+            grid-column: span 2;
+        }
+
+        label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--mint);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.7rem 0.9rem;
+            border-radius: 11px;
+            border: 1px solid rgba(0, 187, 249, 0.35);
+            background: rgba(4, 11, 16, 0.9);
+            color: #ffffff;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.94rem;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--mint);
+            box-shadow: 0 0 12px rgba(0, 245, 155, 0.2);
+        }
+
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .btn {
+            flex: 1;
+            min-width: 155px;
+            padding: 0.8rem 1.1rem;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 700;
+            letter-spacing: 1.3px;
+            text-transform: uppercase;
+            transition: transform 0.15s ease;
+        }
+
+        .btn:active {
+            transform: translateY(2px);
+        }
+
+        .btn-primary {
+            color: #03130d;
+            background: linear-gradient(180deg, #34ffba 0%, var(--mint) 100%);
+            border-bottom: 4px solid #007a4d;
+        }
+
+        .btn-secondary {
+            color: #e0f2fe;
+            background: linear-gradient(180deg, #0d2b3e 0%, #071924 100%);
+            border: 1px solid rgba(0, 187, 249, 0.45);
+            border-bottom: 4px solid #0077b6;
+        }
+
+        .btn-gold {
+            color: #1a1100;
+            background: linear-gradient(180deg, #ffd166 0%, var(--gold) 100%);
+            border-bottom: 4px solid #b57c00;
+        }
+
+        .banner-preview {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 860px;
+            border-radius: 22px;
+            padding: 1.9rem 1.4rem;
+            text-align: center;
+            overflow: hidden;
+            border: 2px solid #00a8ff;
+            background: 
+                radial-gradient(circle at 50% 20%, rgba(0, 168, 255, 0.28) 0%, transparent 60%),
+                linear-gradient(145deg, #071d36 0%, #040d1a 60%, #092747 100%);
+            box-shadow: 0 24px 65px rgba(0, 0, 0, 0.9);
+            transition: all 0.25s ease;
+        }
+
+        .anime-art-wrap {
+            width: 118px;
+            height: 118px;
+            margin: 0 auto 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.06);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 28px rgba(0, 168, 255, 0.35);
+        }
+
+        .banner-tag {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 0.65rem;
+        }
+
+        .banner-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(1.55rem, 4.8vw, 2.8rem);
+            font-weight: 700;
+            letter-spacing: 2px;
+            line-height: 1.15;
+            color: #ffffff;
+            margin-bottom: 0.6rem;
+        }
+
+        .banner-name {
+            display: inline-block;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(1.3rem, 4vw, 2.2rem);
+            font-weight: 700;
+            padding: 0.25rem 1.2rem;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.07);
+            margin-bottom: 0.85rem;
+            word-break: break-word;
+        }
+
+        .banner-msg {
+            max-width: 600px;
+            margin: 0 auto;
+            font-size: clamp(0.98rem, 2.6vw, 1.2rem);
+            font-weight: 600;
+            line-height: 1.45;
+        }
+
+        .status-toast {
+            margin-top: 0.7rem;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: var(--mint);
+            min-height: 20px;
+        }
+
+        @media (max-width: 640px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .field.full {
+                grid-column: span 1;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-watermark">2027</div>
+
+    <div class="header-box">
+        <h1>2027 ANIME BANNER MAKER</h1>
+        <a href="index.html" class="back-link">&#8592; COUNTDOWN</a>
+    </div>
+
+    <div class="panel">
+        <div class="style-pills" id="style-pills">
+            <button type="button" class="pill-btn active" data-style="doraemon">Doraemon Gadget</button>
+            <button type="button" class="pill-btn" data-style="nobita">Nobita Dream Sky</button>
+            <button type="button" class="pill-btn" data-style="saiyan">Super Saiyan Gold</button>
+            <button type="button" class="pill-btn" data-style="naruto">Ninja Flame Orange</button>
+            <button type="button" class="pill-btn" data-style="slayer">Water Breathing</button>
+            <button type="button" class="pill-btn" data-style="cyber">Cyber Anime Mint</button>
+        </div>
+
+        <div class="form-grid">
+            <div class="field">
+                <label for="user-name">Your / Receiver Name</label>
+                <input type="text" id="user-name" placeholder="Enter name (e.g. Nobita / Aarav)" maxlength="36">
+            </div>
+            <div class="field">
+                <label for="theme-select">Select Anime Style</label>
+                <select id="theme-select">
+                    <option value="doraemon">Doraemon — 22nd Century Bell &amp; Pocket</option>
+                    <option value="nobita">Nobita — Bamboo Copter &amp; Starry Glasses</option>
+                    <option value="saiyan">Dragon Aura — Super Saiyan Gold</option>
+                    <option value="naruto">Shinobi Spirit — Hidden Leaf Flame</option>
+                    <option value="slayer">Demon Slayer — Ocean Wave Katana</option>
+                    <option value="cyber">Cyber Anime — Neon Mint &amp; Ice</option>
+                </select>
+            </div>
+            <div class="field full">
+                <label for="custom-msg">Advance Greeting Message</label>
+                <input type="text" id="custom-msg" value="May 2027 unlock a 4D pocket full of happiness, health, and endless adventures!" maxlength="140">
+            </div>
+        </div>
+
+        <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="generate-btn">Generate &amp; Publish Live</button>
+            <button type="button" class="btn btn-secondary" id="copy-link-btn">Copy Share Link</button>
+            <button type="button" class="btn btn-gold" id="download-btn">Download PNG</button>
+        </div>
+
+        <div class="status-toast" id="toast"></div>
+    </div>
+
+    <section class="banner-preview" id="banner">
+        <div class="anime-art-wrap" id="anime-art"></div>
+        <div class="banner-tag" id="b-tag">DORAEMON 22ND CENTURY WISH</div>
+        <h2 class="banner-title">HAPPY NEW YEAR 2027</h2>
+        <div class="banner-name" id="b-name">FOR YOU</div>
+        <p class="banner-msg" id="b-msg">May 2027 unlock a 4D pocket full of happiness, health, and endless adventures!</p>
+    </section>
+
+    <script>
+        const STORAGE_KEY = "greetings_2027_list";
+
+        const ANIME_THEMES = {
+            doraemon: {
+                tag: "DORAEMON // 22ND CENTURY WISH",
+                accent: "#00a8ff",
+                text: "#e0f2fe",
+                bg1: "#072547",
+                bg2: "#030e1c",
+                defaultMsg: "May 2027 unlock a 4D pocket full of happiness, health, and endless adventures!",
+                svg: `<svg viewBox="0 0 120 120" width="96" height="96">
+                    <circle cx="60" cy="60" r="46" fill="#0095e8" stroke="#ffffff" stroke-width="3"/>
+                    <ellipse cx="60" cy="68" rx="37" ry="33" fill="#ffffff"/>
+                    <ellipse cx="51" cy="39" rx="9" ry="11" fill="#ffffff" stroke="#111" stroke-width="2"/>
+                    <ellipse cx="69" cy="39" rx="9" ry="11" fill="#ffffff" stroke="#111" stroke-width="2"/>
+                    <circle cx="54" cy="40" r="3" fill="#111"/>
+                    <circle cx="66" cy="40" r="3" fill="#111"/>
+                    <circle cx="60" cy="49" r="6" fill="#e62e2d" stroke="#111" stroke-width="1.5"/>
+                    <line x1="60" y1="55" x2="60" y2="75" stroke="#111" stroke-width="2"/>
+                    <path d="M36 66 Q60 88 84 66" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round"/>
+                    <line x1="25" y1="53" x2="45" y2="57" stroke="#111" stroke-width="2"/>
+                    <line x1="23" y1="61" x2="45" y2="62" stroke="#111" stroke-width="2"/>
+                    <line x1="75" y1="57" x2="95" y2="53" stroke="#111" stroke-width="2"/>
+                    <line x1="75" y1="62" x2="97" y2="61" stroke="#111" stroke-width="2"/>
+                    <rect x="33" y="92" width="54" height="7" rx="3.5" fill="#e62e2d"/>
+                    <circle cx="60" cy="98" r="8" fill="#ffd60a" stroke="#111" stroke-width="2"/>
+                </svg>`
+            },
+            nobita: {
+                tag: "NOBITA // TAKE-COPTER DREAM SKY",
+                accent: "#ffd60a",
+                text: "#fef9c3",
+                bg1: "#1a2a4a",
+                bg2: "#080f1e",
+                defaultMsg: "Keep dreaming big and flying high into 2027 with courage, friendship, and joy!",
+                svg: `<svg viewBox="0 0 120 120" width="96" height="96">
+                    <rect x="57" y="16" width="6" height="18" rx="3" fill="#facc15"/>
+                    <ellipse cx="60" cy="16" rx="30" ry="4" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/>
+                    <circle cx="60" cy="64" r="34" fill="#fed7aa" stroke="#111" stroke-width="2"/>
+                    <path d="M26 58 Q30 28 60 28 Q90 28 94 58 Q82 42 60 44 Q38 42 26 58 Z" fill="#18181b"/>
+                    <circle cx="46" cy="60" r="12" fill="#ffffff" stroke="#111" stroke-width="3"/>
+                    <circle cx="74" cy="60" r="12" fill="#ffffff" stroke="#111" stroke-width="3"/>
+                    <line x1="58" y1="60" x2="62" y2="60" stroke="#111" stroke-width="3"/>
+                    <circle cx="46" cy="60" r="3" fill="#111"/>
+                    <circle cx="74" cy="60" r="3" fill="#111"/>
+                    <path d="M48 80 Q60 90 72 80" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>`
+            },
+            saiyan: {
+                tag: "SUPER SAIYAN // OVER 9000 POWER",
+                accent: "#ffb703",
+                text: "#fef3c7",
+                bg1: "#291b03",
+                bg2: "#0b0803",
+                defaultMsg: "Break every limit and power up to a legendary Super Saiyan level in 2027!",
+                svg: `<svg viewBox="0 0 120 120" width="96" height="96">
+                    <polygon points="60,10 73,42 104,28 84,56 110,72 78,76 86,106 60,86 34,106 42,76 10,72 36,56 16,28 47,42" fill="#ffb703" stroke="#fff3b0" stroke-width="2"/>
+                    <circle cx="60" cy="62" r="24" fill="#fb8500" stroke="#fff" stroke-width="2"/>
+                    <polygon points="60,46 64,57 76,57 66,64 70,75 60,68 50,75 54,64 44,57 56,57" fill="#fff"/>
+                </svg>`
+            },
+            naruto: {
+                tag: "SHINOBI SPIRIT // WILL OF FIRE 2027",
+                accent: "#ff6b00",
+                text: "#ffedd5",
+                bg1: "#2b1205",
+                bg2: "#0c0603",
+                defaultMsg: "Believe it! May 2027 bring unstoppable determination, loyal friends, and Hokage-level success!",
+                svg: `<svg viewBox="0 0 120 120" width="96" height="96">
+                    <circle cx="60" cy="60" r="44" fill="#1e293b" stroke="#ff6b00" stroke-width="3"/>
+                    <path d="M60 32 C76 32 86 44 86 60 C86 76 74 86 60 86 C48 86 40 77 40 65 C40 55 48 48 58 48 C66 48 72 54 72 62 C72 68 67 72 61 72 C57 72 54 69 54 65" fill="none" stroke="#ff6b00" stroke-width="4.5" stroke-linecap="round"/>
+                    <polygon points="84,54 102,60 84,66" fill="#ff6b00"/>
+                </svg>`
+            },
+            slayer: {
+                tag: "WATER BREATHING // FIRST FORM 2027",
+                accent: "#00d4ff",
+                text: "#e0f2fe",
+                bg1: "#062638",
+                bg2: "#030c14",
+                defaultMsg: "Flow past every obstacle with calm focus and sharp spirit throughout 2027!",
+                svg: `<svg viewBox="0 0 120 120" width="96" height="96">
+                    <circle cx="60" cy="60" r="44" fill="#071e2e" stroke="#00d4ff" stroke-width="3"/>
+                    <path d="M22 68 Q42 40 62 64 T100 54" fill="none" stroke="#00d4ff" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M26 80 Q46 56 66 76 T96 68" fill="none" stroke="#bae6fd" stroke-width="3.5" stroke-linecap="round"/>
+                    <circle cx="42" cy="42" r="4" fill="#bae6fd"/>
+                    <circle cx="78" cy="38" r="3" fill="#00d4ff"/>
+                </svg>`
+            },
+            cyber: {
+                tag: "CYBER ANIME // NEON PROTOCOL 2027",
+                accent: "#00f59b",
+                text: "#d1fae5",
+                bg1: "#07241e",
+                bg2: "#040b10",
+                defaultMsg: "Level up your future—wishing you high-speed success and bright neon nights in 2027!",
+                svg: `<svg viewBox="0 0 120 120" width="96" height="96">
+                    <polygon points="60,14 98,36 98,84 60,106 22,84 22,36" fill="#061a17" stroke="#00f59b" stroke-width="3"/>
+                    <polygon points="60,28 86,43 86,77 60,92 34,77 34,43" fill="none" stroke="#00bbf9" stroke-width="2"/>
+                    <text x="60" y="67" text-anchor="middle" fill="#00f59b" font-family="Space Grotesk, sans-serif" font-weight="bold" font-size="22">2027</text>
+                </svg>`
+            }
+        };
+
+        const nameInput = document.getElementById("user-name");
+        const msgInput = document.getElementById("custom-msg");
+        const themeSelect = document.getElementById("theme-select");
+        const bannerEl = document.getElementById("banner");
+        const animeArtEl = document.getElementById("anime-art");
+        const bName = document.getElementById("b-name");
+        const bMsg = document.getElementById("b-msg");
+        const bTag = document.getElementById("b-tag");
+        const toast = document.getElementById("toast");
+        const pillButtons = document.querySelectorAll(".pill-btn");
+
+        let lastAutoMsg = ANIME_THEMES.doraemon.defaultMsg;
+
+        function showToast(text) {
+            toast.innerText = text;
+            setTimeout(() => {
+                if (toast.innerText === text) toast.innerText = "";
+            }, 2800);
+        }
+
+        function syncPills(styleKey) {
+            pillButtons.forEach(btn => {
+                btn.classList.toggle("active", btn.dataset.style === styleKey);
+            });
+        }
+
+        function applyAnimeTheme(styleKey, updateDefaultMsg = false) {
+            const cfg = ANIME_THEMES[styleKey] || ANIME_THEMES.doraemon;
+            themeSelect.value = styleKey;
+            syncPills(styleKey);
+
+            if (updateDefaultMsg && (!msgInput.value.trim() || msgInput.value.trim() === lastAutoMsg)) {
+                msgInput.value = cfg.defaultMsg;
+            }
+            lastAutoMsg = cfg.defaultMsg;
+
+            bannerEl.style.borderColor = cfg.accent;
+            bannerEl.style.background = `radial-gradient(circle at 50% 20%, ${cfg.accent}38 0%, transparent 60%), linear-gradient(145deg, ${cfg.bg1} 0%, ${cfg.bg2} 100%)`;
+
+            animeArtEl.innerHTML = cfg.svg;
+            animeArtEl.style.borderColor = cfg.accent;
+            animeArtEl.style.boxShadow = `0 0 28px ${cfg.accent}55`;
+
+            bTag.innerText = cfg.tag;
+            bTag.style.color = cfg.accent;
+            bTag.style.background = `${cfg.accent}1f`;
+            bTag.style.border = `1px solid ${cfg.accent}66`;
+
+            bName.style.color = cfg.accent;
+            bName.style.border = `1px solid ${cfg.accent}66`;
+
+            bMsg.style.color = cfg.text;
+        }
+
+        function updateBanner(updateDefaultMsg = false) {
+            const styleKey = themeSelect.value;
+            applyAnimeTheme(styleKey, updateDefaultMsg);
+            const cleanName = nameInput.value.trim();
+            const cleanMsg = msgInput.value.trim() || ANIME_THEMES[styleKey].defaultMsg;
+            bName.innerText = cleanName ? cleanName.toUpperCase() : "FOR YOU";
+            bMsg.innerText = cleanMsg;
+        }
+
+        function getShareUrl() {
+            const url = new URL(window.location.href);
+            const cleanName = nameInput.value.trim();
+            if (cleanName) {
+                url.searchParams.set("name", cleanName);
+            } else {
+                url.searchParams.delete("name");
+            }
+            url.searchParams.set("style", themeSelect.value);
+            return url.toString();
+        }
+
+        async function publishGreetingLive() {
+            const cleanName = nameInput.value.trim();
+            const style = themeSelect.value;
+            const message = (msgInput.value.trim() || ANIME_THEMES[style].defaultMsg).slice(0, 140);
+
+            if (!cleanName) {
+                showToast("Enter a name to publish to live feed on index.html!");
+                return;
+            }
+
+            const entry = {
+                id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                name: cleanName,
+                style,
+                message,
+                createdAt: new Date().toISOString()
+            };
+
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                const list = raw ? JSON.parse(raw) : [];
+                const updated = [entry, ...(Array.isArray(list) ? list : [])].slice(0, 24);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+            } catch {}
+
+            try {
+                await fetch("/api/greetings", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name: cleanName, style, message })
+                });
+            } catch {}
+        }
+
+        pillButtons.forEach(btn => {
+            btn.addEventListener("click", () => {
+                themeSelect.value = btn.dataset.style;
+                updateBanner(true);
+            });
+        });
+
+        themeSelect.addEventListener("change", () => updateBanner(true));
+        nameInput.addEventListener("input", () => updateBanner(false));
+        msgInput.addEventListener("input", () => updateBanner(false));
+
+        document.getElementById("generate-btn").addEventListener("click", async () => {
+            updateBanner(false);
+            window.history.replaceState({}, "", getShareUrl());
+            await publishGreetingLive();
+            showToast("Banner generated & published live to index.html!");
+        });
+
+        document.getElementById("copy-link-btn").addEventListener("click", async () => {
+            updateBanner(false);
+            const shareUrl = getShareUrl();
+            window.history.replaceState({}, "", shareUrl);
+            await publishGreetingLive();
+            try {
+                await navigator.clipboard.writeText(shareUrl);
+                showToast("Share link copied & published live!");
+            } catch {
+                showToast(shareUrl);
+            }
+        });
+
+        document.getElementById("download-btn").addEventListener("click", async () => {
+            updateBanner(false);
+            await publishGreetingLive();
+            const styleKey = themeSelect.value;
+            const cfg = ANIME_THEMES[styleKey] || ANIME_THEMES.doraemon;
+
+            const canvas = document.createElement("canvas");
+            canvas.width = 1200;
+            canvas.height = 630;
+            const ctx = canvas.getContext("2d");
+
+            const grad = ctx.createLinearGradient(0, 0, 1200, 630);
+            grad.addColorStop(0, cfg.bg1);
+            grad.addColorStop(1, cfg.bg2);
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 1200, 630);
+
+            ctx.strokeStyle = cfg.accent;
+            ctx.lineWidth = 5;
+            ctx.strokeRect(26, 26, 1148, 578);
+
+            const svgString = cfg.svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ');
+            const svgBlob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
+            const svgUrl = URL.createObjectURL(svgBlob);
+            const img = new Image();
+
+            img.onload = () => {
+                ctx.drawImage(img, 535, 52, 130, 130);
+                URL.revokeObjectURL(svgUrl);
+
+                ctx.fillStyle = cfg.accent;
+                ctx.font = "bold 22px 'Space Grotesk', sans-serif";
+                ctx.textAlign = "center";
+                ctx.fillText(cfg.tag, 600, 222);
+
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "bold 68px 'Space Grotesk', sans-serif";
+                ctx.fillText("HAPPY NEW YEAR 2027", 600, 305);
+
+                const displayName = (nameInput.value.trim() || "FOR YOU").toUpperCase();
+                ctx.fillStyle = cfg.accent;
+                ctx.font = "bold 50px 'Space Grotesk', sans-serif";
+                ctx.fillText(displayName, 600, 385);
+
+                ctx.fillStyle = cfg.text;
+                ctx.font = "600 26px 'Rajdhani', sans-serif";
+                const words = bMsg.innerText.split(" ");
+                let line = "", y = 460;
+                for (let i = 0; i < words.length; i++) {
+                    const testLine = line + words[i] + " ";
+                    if (ctx.measureText(testLine).width > 960 && i > 0) {
+                        ctx.fillText(line.trim(), 600, y);
+                        line = words[i] + " ";
+                        y += 38;
+                    } else {
+                        line = testLine;
+                    }
+                }
+                ctx.fillText(line.trim(), 600, y);
+
+                const link = document.createElement("a");
+                const safeSlug = (nameInput.value.trim() || styleKey).toLowerCase().replace(/[^a-z0-9]+/g, "-");
+                link.download = `2027-${styleKey}-${safeSlug}.png`;
+                link.href = canvas.toDataURL("image/png");
+                link.click();
+                showToast("Anime PNG downloaded & added to live feed!");
+            };
+            img.src = svgUrl;
+        });
+
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("name")) nameInput.value = params.get("name");
+        if (params.get("style") && ANIME_THEMES[params.get("style")]) {
+            themeSelect.value = params.get("style");
+            msgInput.value = ANIME_THEMES[params.get("style")].defaultMsg;
+        }
+        updateBanner(false);
+    </script>
+</body>
+</html>
