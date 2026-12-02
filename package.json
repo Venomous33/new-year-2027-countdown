@@ -1,0 +1,12 @@
+{
+  "name": "new-year-2027-countdown",
+  "version": "1.0.0",
+  "description": "2027 Live Countdown with Milliseconds and Anime Greeting Banner Maker",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
